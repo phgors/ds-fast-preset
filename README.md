@@ -65,24 +65,36 @@ ZCode 插件。会话启动时通过 SessionStart hook 注入一份「快速执�
 放那里会自动加载成 `ds-fast-preset:general-purpose-ds-fast` 这种带前缀的 agent，和本命令装到
 用户/项目作用域的版本重复。用模板目录让安装完全由命令显式控制。
 
-### 模板里没有 `model:`，这是有意的
+### 模板里没有 `model:`，安装时可选绑定
 
-模板不写 `model:`，所以装出来的 agent 继承主会话当前使用的模型——这样插件在谁的机器上都能用，
+模板不写 `model:`，所以装出来的 agent 继承主会话当前模型——这样插件在谁的机器上都能用，
 不绑定某个 provider 前缀。
 
-代价要说清：引擎解析 agent frontmatter 时，`thoughtLevel` 是跟 `model` 绑在一起的（没有
-`model` 就直接跳过整段模型解析），所以模板里也不写 `thoughtLevel`。装出来的 agent 用主会话的
-档位。
+代价要说清：引擎解析 frontmatter 时 `thoughtLevel` 是跟 `model` 绑定解析的（`gie()` 第一行
+「没 model 就返回」），所以只有 `thoughtLevel` 而没有 `model` 是无效配置。模板因此两个都没写。
 
-如果你在 DeepSeek-V4.1-Flash-1017 上想复现评估里的效果，装完后在目标 md 里补两行：
+要固定模型，安装命令的第 4 步会问你要不要绑。绑的话在 frontmatter 里补两行：
 
 ```yaml
-model: <providerId>/deepseek-v4.1-flash-1017
+model: <providerId>/<modelId>
 thoughtLevel: max
 ```
 
-`max` 这个档位有实测依据：同一模型同一任务，max 是 2.4 次工具调用 / 23 秒，`high` 是
-5.0 次 / 39 秒。但这只对被测模型成立，别的模型上没测过，所以没写进模板。
+`max` 的依据只在被测模型上成立（同一任务：max 是 2.4 次工具调用 / 23 秒，`high` 是
+5.0 次 / 39 秒），别处没测过，所以没写进模板。
+
+### 覆盖内置之后，模型的解析路径变了
+
+这一点值得知道，因为它是覆盖的副作用：
+
+| 情况 | `profile.source` | 模型怎么定 |
+|---|---|---|
+| 内置 agent | `built-in` | 走引擎默认规则，其中一条是「主会话为 GLM-5.3/5.4 时子智能体降级到 GLM-5.3-Flash」 |
+| 你的同名覆盖 | `user` 或 `project` | 不走那条规则。有 `model:` 就用它，没有就继承主会话 |
+
+所以覆盖掉内置 `general-purpose` 之后，那条自动降级不再发生。如果你本来就嫌它降级，这是好事；
+如果你依赖它省钱，需要自己把 `model:` 写上。判断这一点的代码是 `bci()` 的
+`applyDefaultModelRule: profile.source === "built-in" && inheritParentModel !== true`。
 
 ## 目录结构
 

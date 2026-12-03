@@ -84,6 +84,33 @@ grep '^name:' "<TARGET_DIR>/general-purpose.md" "<TARGET_DIR>/Explore.md"
 
 最后一行 `grep` 的结果必须与文件名一致，不一致就停下来说明问题，不要报告成功。
 
+## 第 4 步：可选，绑定固定模型和档位
+
+模板里没有 `model:`，所以装出来的 agent **继承主会话的模型和档位**。引擎解析 frontmatter 时
+`thoughtLevel` 是跟 `model` 绑定解析的（`gie()` 第一行就是「没 model 就返回」），所以只有
+`thoughtLevel` 而没有 `model` 是无效配置。
+
+如果用户想固定模型，问一句要不要绑。要绑就在 frontmatter 里补两行，`providerId/modelId` 用
+用户给的，档位默认 `max`：
+
+```bash
+# 把 <PROVIDER>/<MODEL> 换成实际值；providerId 与 modelId 之间用一个斜杠
+sed -i '/^color:/a model: <PROVIDER>/<MODEL>\nthoughtLevel: max' "<TARGET_DIR>/general-purpose.md"
+sed -i '/^color:/a model: <PROVIDER>/<MODEL>\nthoughtLevel: max' "<TARGET_DIR>/Explore.md"
+grep -E '^(name|model|thoughtLevel):' "<TARGET_DIR>/general-purpose.md" "<TARGET_DIR>/Explore.md"
+```
+
+三个 `name` / `model` / `thoughtLevel` 都要出现在 grep 结果里。缺 `model` 就说明插入失败，
+不要报告成功。
+
+**不要凭猜测填 providerId。** 如果用户没说，可以从他们当前会话的模型读（会话配置里的
+`providerId` + `modelId`），或者直接问。填错会导致子智能体启动时报
+`Cannot start subagent: selection-missing`。
+
+一个已经踩过的坑：用同名文件覆盖内置 agent 后，那个 profile 的 `source` 是 `user` 而不是
+`built-in`，因此引擎内置的「主会话是 GLM-5.3/5.4 时子智能体降级到 GLM-5.3-Flash」这条规则
+**不会**再作用到它。这是覆盖带来的副作用，值得在报告里提一句——用户可能正是想避免这个降级。
+
 ## 报告
 
 用中文报告，必须包含：
@@ -91,14 +118,11 @@ grep '^name:' "<TARGET_DIR>/general-purpose.md" "<TARGET_DIR>/Explore.md"
 - 实际写入的目录绝对路径
 - 命名方式：replace 还是 side-by-side
 - 写入了哪几个文件、各多少字节、各自 `name:` 的值
+- 是否绑定了固定模型；绑定了就写明 `model:` 和 `thoughtLevel:` 的实际值，没绑就写明「继承主会话」
 - **replace 模式要说明效果**：内置 `general-purpose` / `Explore` 已被替换，主对话调用 Agent
   时默认落到的就是这套契约。恢复方式是删掉这两个文件再 `/reload`
 - **side-by-side 模式要说明效果**：内置保留，这两个是额外选项，调用时要显式传
   `subagent_type`
-- **说明模型与档位继承**：模板里没有 `model:`，所以继承主会话当前模型和档位。引擎解析
-  frontmatter 时 `thoughtLevel` 与 `model` 绑定，没有 `model` 就不生效，所以模板也没写。
-  想固定模型 + `max` 档，就在 frontmatter 里补 `model: <providerId>/<modelId>` 和
-  `thoughtLevel: max`
 - **提醒执行 `/reload`**
 
 不要只报告「安装完成」，要给出上面每一项的具体值。
