@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "rules": [
+    { "model": "DeepSeek-V4\\.1-Flash-1017", "contract": "fast" }
+  ],
+  "contracts": {
+    "fast": "contracts/fast.md"
+  }
+}

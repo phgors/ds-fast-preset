@@ -1,0 +1,10 @@
+# Runtime artifact: one line per injection, written by the hook.
+inject.log
+
+# Local config override, never committed.
+config.json
+
+# Editor and OS noise.
+.DS_Store
+*.swp
+*~
