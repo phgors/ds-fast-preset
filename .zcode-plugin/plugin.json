@@ -1,6 +1,6 @@
 {
   "name": "ds-fast-preset",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "SessionStart hook that injects a fast-execution behavior contract when the session model matches a configured rule, plus a command that installs the matching subagent definitions.",
   "description_i18n": {
     "zh-CN": "按模型名单在会话启动时注入快速执行行为契约的 SessionStart hook，附带安装配套子智能体定义的命令。"

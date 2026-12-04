@@ -219,3 +219,6 @@ Agent 不传 `subagent_type` 时默认落到 `general-purpose`，也就落到了
 所有错误路径都以 0 退出且不输出内容：没有 Node 运行时、配置读不了、正则非法、契约文件缺失、
 stdin 是坏 JSON。hook 条目上的 `onError: "allow"` 保证即使 shell 包装脚本本身出错，会话启动
 也不会被卡住。
+
+脚本只设 `process.exitCode`，不调用 `process.exit`：stdout 指向管道时写入是异步的，
+提前退出可能在 JSON 尚未 flush 时截断输出，使注入静默失效。

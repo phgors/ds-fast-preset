@@ -4,7 +4,7 @@
     {
       "name": "ds-fast-preset",
       "source": "./",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "description": "SessionStart hook that injects a fast-execution behavior contract when the session model matches a configured rule, plus a command that installs the matching subagent definitions.",
       "displayName": "DS Fast Preset",
       "displayName_i18n": {

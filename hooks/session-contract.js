@@ -126,6 +126,7 @@ async function main() {
   );
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch(() => process.exit(0));
+// 只设退出码、不调用 process.exit：stdout 指向管道时写入是异步的，
+// 立即退出可能在 JSON 尚未 flush 时截断输出。
+process.exitCode = 0;
+main().catch(() => {});
